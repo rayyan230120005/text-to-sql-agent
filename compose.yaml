@@ -1,0 +1,23 @@
+services:
+  db:
+    build:
+      context: ./db
+    container_name: text-to-sql-postgres
+    environment:
+      POSTGRES_USER: textsql_admin
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:-local_admin_password}
+      POSTGRES_DB: text_to_sql
+      AGENT_DB_PASSWORD: ${AGENT_DB_PASSWORD:-local_readonly_password}
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - text_to_sql_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U textsql_admin -d text_to_sql"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  text_to_sql_data:
+

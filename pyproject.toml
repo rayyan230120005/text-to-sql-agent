@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "text-to-sql-langgraph"
+version = "0.1.0"
+description = "A read-only LangGraph agent for answering questions about a seeded PostgreSQL database."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "langgraph>=0.2.74,<2.0",
+  "langchain-openai>=0.3,<2.0",
+  "langchain-groq>=0.3,<2.0",
+  "sqlglot>=26,<30",
+  "psycopg[binary]>=3.2,<4",
+  "python-dotenv>=1,<2",
+  "typing-extensions>=4.8,<5",
+]
+
+[project.scripts]
+text-to-sql = "text_to_sql.cli:main"
+text-to-sql-eval = "text_to_sql.evaluation:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+

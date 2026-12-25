@@ -1,0 +1,5 @@
+advertisers: id (integer), name (text), industry (text), created_at (date)
+campaigns: id (integer), advertiser_id (integer), name (text), channel (text), status (text), start_date (date), end_date (date), budget (numeric)
+users: id (integer), country (text), signup_date (date)
+impressions: id (bigint), campaign_id (integer), user_id (integer), occurred_at (timestamp with time zone), impressions (integer), clicks (integer), conversions (integer), spend (numeric)
+

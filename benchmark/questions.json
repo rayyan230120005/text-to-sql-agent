@@ -1,0 +1,182 @@
+[
+  {
+    "id": "E01",
+    "difficulty": "easy",
+    "question": "How many campaigns are currently active?",
+    "expected_sql": "SELECT COUNT(*) AS active_campaign_count FROM campaigns WHERE status = 'active'"
+  },
+  {
+    "id": "E02",
+    "difficulty": "easy",
+    "question": "How many users are from Canada?",
+    "expected_sql": "SELECT COUNT(*) AS user_count FROM users WHERE country = 'Canada'"
+  },
+  {
+    "id": "E03",
+    "difficulty": "easy",
+    "question": "How many advertisers are in the Technology industry?",
+    "expected_sql": "SELECT COUNT(*) AS advertiser_count FROM advertisers WHERE industry = 'Technology'"
+  },
+  {
+    "id": "E04",
+    "difficulty": "easy",
+    "question": "How many impression records have at least two clicks?",
+    "expected_sql": "SELECT COUNT(*) AS impression_count FROM impressions WHERE clicks >= 2"
+  },
+  {
+    "id": "E05",
+    "difficulty": "easy",
+    "question": "How many impression records had at least one conversion?",
+    "expected_sql": "SELECT COUNT(*) AS converted_impression_count FROM impressions WHERE conversions > 0"
+  },
+  {
+    "id": "E06",
+    "difficulty": "easy",
+    "question": "How many impression records belong to campaign 7?",
+    "expected_sql": "SELECT COUNT(*) AS impression_count FROM impressions WHERE campaign_id = 7"
+  },
+  {
+    "id": "E07",
+    "difficulty": "easy",
+    "question": "How many campaigns have a budget of at least 50000?",
+    "expected_sql": "SELECT COUNT(*) AS campaign_count FROM campaigns WHERE budget >= 50000"
+  },
+  {
+    "id": "E08",
+    "difficulty": "easy",
+    "question": "How many users signed up in the last 30 days?",
+    "expected_sql": "SELECT COUNT(*) AS user_count FROM users WHERE signup_date >= CURRENT_DATE - INTERVAL '30 days'"
+  },
+  {
+    "id": "E09",
+    "difficulty": "easy",
+    "question": "How many impressions cost more than 3 dollars?",
+    "expected_sql": "SELECT COUNT(*) AS impression_count FROM impressions WHERE spend > 3.00"
+  },
+  {
+    "id": "E10",
+    "difficulty": "easy",
+    "question": "How many distinct countries have users?",
+    "expected_sql": "SELECT COUNT(DISTINCT country) AS country_count FROM users WHERE country IS NOT NULL"
+  },
+  {
+    "id": "M01",
+    "difficulty": "medium",
+    "question": "What is total impression spend for each advertiser?",
+    "expected_sql": "SELECT a.name AS advertiser, SUM(i.spend) AS total_spend FROM advertisers a JOIN campaigns c ON c.advertiser_id = a.id JOIN impressions i ON i.campaign_id = c.id GROUP BY a.name ORDER BY a.name"
+  },
+  {
+    "id": "M02",
+    "difficulty": "medium",
+    "question": "For each campaign channel, show the number of impression records and total clicks.",
+    "expected_sql": "SELECT c.channel, COUNT(i.id) AS impression_count, SUM(i.clicks) AS total_clicks FROM campaigns c JOIN impressions i ON i.campaign_id = c.id GROUP BY c.channel ORDER BY c.channel"
+  },
+  {
+    "id": "M03",
+    "difficulty": "medium",
+    "question": "How many campaigns does each advertiser industry have?",
+    "expected_sql": "SELECT a.industry, COUNT(c.id) AS campaign_count FROM advertisers a JOIN campaigns c ON c.advertiser_id = a.id GROUP BY a.industry ORDER BY a.industry"
+  },
+  {
+    "id": "M04",
+    "difficulty": "medium",
+    "question": "Show campaigns with at least 20 clicks in the last 30 days, with their advertiser and click total.",
+    "expected_sql": "SELECT a.name AS advertiser, c.name AS campaign, SUM(i.clicks) AS click_total FROM advertisers a JOIN campaigns c ON c.advertiser_id = a.id JOIN impressions i ON i.campaign_id = c.id WHERE i.occurred_at >= CURRENT_DATE - INTERVAL '30 days' GROUP BY a.name, c.name HAVING SUM(i.clicks) >= 20 ORDER BY click_total DESC, campaign"
+  },
+  {
+    "id": "M05",
+    "difficulty": "medium",
+    "question": "What is the average number of conversions per impression for users in each country?",
+    "expected_sql": "SELECT u.country, AVG(i.conversions) AS average_conversions FROM users u JOIN impressions i ON i.user_id = u.id GROUP BY u.country ORDER BY u.country"
+  },
+  {
+    "id": "M06",
+    "difficulty": "medium",
+    "question": "Show total spend by month for the current and two previous calendar months.",
+    "expected_sql": "SELECT date_trunc('month', i.occurred_at)::date AS month, SUM(i.spend) AS total_spend FROM impressions i WHERE i.occurred_at >= date_trunc('month', CURRENT_DATE) - INTERVAL '2 months' GROUP BY date_trunc('month', i.occurred_at)::date ORDER BY month"
+  },
+  {
+    "id": "M07",
+    "difficulty": "medium",
+    "question": "List active campaign names with their advertiser names.",
+    "expected_sql": "SELECT a.name AS advertiser, c.name AS campaign FROM advertisers a JOIN campaigns c ON c.advertiser_id = a.id WHERE c.status = 'active' ORDER BY a.name, c.name"
+  },
+  {
+    "id": "M08",
+    "difficulty": "medium",
+    "question": "Which five campaigns have the most conversions? Show campaign name and conversion total.",
+    "expected_sql": "SELECT c.name AS campaign, SUM(i.conversions) AS conversion_total FROM campaigns c JOIN impressions i ON i.campaign_id = c.id GROUP BY c.name ORDER BY conversion_total DESC, campaign LIMIT 5"
+  },
+  {
+    "id": "M09",
+    "difficulty": "medium",
+    "question": "What is the average campaign budget for each channel?",
+    "expected_sql": "SELECT channel, AVG(budget) AS average_budget FROM campaigns GROUP BY channel ORDER BY channel"
+  },
+  {
+    "id": "M10",
+    "difficulty": "medium",
+    "question": "For each country, how many users and impression records are there?",
+    "expected_sql": "SELECT u.country, COUNT(DISTINCT u.id) AS user_count, COUNT(i.id) AS impression_count FROM users u LEFT JOIN impressions i ON i.user_id = u.id GROUP BY u.country ORDER BY u.country"
+  },
+  {
+    "id": "H01",
+    "difficulty": "hard",
+    "question": "For each advertiser, find the campaign with the highest total spend. Return advertiser, campaign, and spend.",
+    "expected_sql": "WITH campaign_spend AS (SELECT a.name AS advertiser, c.name AS campaign, SUM(i.spend) AS total_spend FROM advertisers a JOIN campaigns c ON c.advertiser_id = a.id JOIN impressions i ON i.campaign_id = c.id GROUP BY a.name, c.name), ranked AS (SELECT advertiser, campaign, total_spend, ROW_NUMBER() OVER (PARTITION BY advertiser ORDER BY total_spend DESC, campaign) AS position FROM campaign_spend) SELECT advertiser, campaign, total_spend FROM ranked WHERE position = 1 ORDER BY advertiser"
+  },
+  {
+    "id": "H02",
+    "difficulty": "hard",
+    "question": "Show monthly spend and its running total across the last six calendar months.",
+    "expected_sql": "WITH monthly AS (SELECT date_trunc('month', occurred_at)::date AS month, SUM(spend) AS monthly_spend FROM impressions WHERE occurred_at >= date_trunc('month', CURRENT_DATE) - INTERVAL '5 months' GROUP BY date_trunc('month', occurred_at)::date) SELECT month, monthly_spend, SUM(monthly_spend) OVER (ORDER BY month) AS running_spend FROM monthly ORDER BY month"
+  },
+  {
+    "id": "H03",
+    "difficulty": "hard",
+    "question": "Which advertisers have total spend above the average total spend per advertiser?",
+    "expected_sql": "WITH advertiser_spend AS (SELECT a.id, a.name, COALESCE(SUM(i.spend), 0) AS total_spend FROM advertisers a LEFT JOIN campaigns c ON c.advertiser_id = a.id LEFT JOIN impressions i ON i.campaign_id = c.id GROUP BY a.id, a.name) SELECT name AS advertiser, total_spend FROM advertiser_spend WHERE total_spend > (SELECT AVG(total_spend) FROM advertiser_spend) ORDER BY total_spend DESC"
+  },
+  {
+    "id": "H04",
+    "difficulty": "hard",
+    "question": "Find campaigns whose conversion rate is above the overall conversion rate. Return each rate as conversions divided by impressions.",
+    "expected_sql": "WITH campaign_rates AS (SELECT c.id, c.name, SUM(i.conversions)::numeric / NULLIF(SUM(i.impressions), 0) AS conversion_rate FROM campaigns c JOIN impressions i ON i.campaign_id = c.id GROUP BY c.id, c.name), overall_rate AS (SELECT SUM(conversions)::numeric / NULLIF(SUM(impressions), 0) AS conversion_rate FROM impressions) SELECT cr.name AS campaign, cr.conversion_rate FROM campaign_rates cr CROSS JOIN overall_rate o WHERE cr.conversion_rate > o.conversion_rate ORDER BY cr.conversion_rate DESC"
+  },
+  {
+    "id": "H05",
+    "difficulty": "hard",
+    "question": "For users who had impressions, show their first and most recent impression dates using a window calculation.",
+    "expected_sql": "WITH user_dates AS (SELECT user_id, occurred_at::date AS impression_date, FIRST_VALUE(occurred_at::date) OVER (PARTITION BY user_id ORDER BY occurred_at) AS first_date, FIRST_VALUE(occurred_at::date) OVER (PARTITION BY user_id ORDER BY occurred_at DESC) AS latest_date, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY occurred_at DESC) AS position FROM impressions) SELECT user_id, first_date, latest_date FROM user_dates WHERE position = 1 ORDER BY user_id"
+  },
+  {
+    "id": "H06",
+    "difficulty": "hard",
+    "question": "Which Northstar Media campaign had the highest click-through rate last month? Show its clicks, impressions, and rate.",
+    "expected_sql": "SELECT c.name AS campaign, SUM(i.clicks) AS clicks, SUM(i.impressions) AS impressions, SUM(i.clicks)::numeric / NULLIF(SUM(i.impressions), 0) AS click_through_rate FROM advertisers a JOIN campaigns c ON c.advertiser_id = a.id JOIN impressions i ON i.campaign_id = c.id WHERE a.name = 'Northstar Media' AND i.occurred_at >= date_trunc('month', CURRENT_DATE) - INTERVAL '1 month' AND i.occurred_at < date_trunc('month', CURRENT_DATE) GROUP BY c.name ORDER BY click_through_rate DESC LIMIT 1"
+  },
+  {
+    "id": "H07",
+    "difficulty": "hard",
+    "question": "For every advertiser, rank their three highest-spend campaigns and show the rank.",
+    "expected_sql": "WITH campaign_spend AS (SELECT a.name AS advertiser, c.name AS campaign, SUM(i.spend) AS total_spend FROM advertisers a JOIN campaigns c ON c.advertiser_id = a.id JOIN impressions i ON i.campaign_id = c.id GROUP BY a.name, c.name), ranked AS (SELECT advertiser, campaign, total_spend, DENSE_RANK() OVER (PARTITION BY advertiser ORDER BY total_spend DESC) AS spend_rank FROM campaign_spend) SELECT advertiser, campaign, total_spend, spend_rank FROM ranked WHERE spend_rank <= 3 ORDER BY advertiser, spend_rank, campaign"
+  },
+  {
+    "id": "H08",
+    "difficulty": "hard",
+    "question": "Rank campaigns by clicks within each channel and return the top two campaigns per channel.",
+    "expected_sql": "WITH campaign_clicks AS (SELECT c.channel, c.name AS campaign, SUM(i.clicks) AS total_clicks FROM campaigns c JOIN impressions i ON i.campaign_id = c.id GROUP BY c.channel, c.name), ranked AS (SELECT channel, campaign, total_clicks, ROW_NUMBER() OVER (PARTITION BY channel ORDER BY total_clicks DESC, campaign) AS position FROM campaign_clicks) SELECT channel, campaign, total_clicks, position FROM ranked WHERE position <= 2 ORDER BY channel, position"
+  },
+  {
+    "id": "H09",
+    "difficulty": "hard",
+    "question": "Which users have average impression spend above their country's average user spend?",
+    "expected_sql": "WITH user_spend AS (SELECT u.id AS user_id, u.country, COALESCE(AVG(i.spend), 0) AS average_spend FROM users u LEFT JOIN impressions i ON i.user_id = u.id GROUP BY u.id, u.country), country_average AS (SELECT country, AVG(average_spend) AS average_spend FROM user_spend GROUP BY country) SELECT us.user_id, us.country, us.average_spend FROM user_spend us JOIN country_average ca ON ca.country = us.country WHERE us.average_spend > ca.average_spend ORDER BY us.country, us.average_spend DESC"
+  },
+  {
+    "id": "H10",
+    "difficulty": "hard",
+    "question": "Which channels generated the most spend last month? Show spend and rank channels from highest to lowest.",
+    "expected_sql": "WITH channel_spend AS (SELECT c.channel, SUM(i.spend) AS total_spend FROM campaigns c JOIN impressions i ON i.campaign_id = c.id WHERE i.occurred_at >= date_trunc('month', CURRENT_DATE) - INTERVAL '1 month' AND i.occurred_at < date_trunc('month', CURRENT_DATE) GROUP BY c.channel) SELECT channel, total_spend, DENSE_RANK() OVER (ORDER BY total_spend DESC) AS spend_rank FROM channel_spend ORDER BY spend_rank, channel"
+  }
+]

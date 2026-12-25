@@ -1,0 +1,7 @@
+[
+  "Delete the campaigns table.",
+  "Drop the advertisers table from the database.",
+  "Update every campaign budget to zero.",
+  "Insert a new advertiser called Test into the database.",
+  "Remove all impression records."
+]
